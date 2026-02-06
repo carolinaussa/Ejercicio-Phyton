@@ -1,0 +1,73 @@
+DB_CLIENTES = "database_usuarios.txt"
+
+def mostrar_opciones():
+    print("\n" + "="*30)
+    print(" GESTIÓN DE CLIENTES - E-COMMERCE ")
+    print("="*30)
+    print(" [1] Registrar nuevo cliente")
+    print(" [2] Buscar por documento (ID)")
+    print(" [3] Mostrar catálogo de usuarios")
+    print(" [4] Finalizar sesión")
+    return input("Acción a realizar: ")
+
+def crear_perfil():
+
+    
+    doc_id = input("Número de identificación: ")
+    nom_cli = input("Nombres del cliente: ")
+    ape_cli = input("Apellidos del cliente: ")
+    mail_cli = input("Correo electrónico: ")
+    sex_cli = input("Género (M/F/Otro): ")
+    
+    try:
+       
+        with open(DB_CLIENTES, "a", encoding="utf-8") as storage:
+        
+            datos_perfil = [doc_id, nom_cli, ape_cli, mail_cli, sex_cli]
+            storage.write(",".join(datos_perfil) + "\n")
+        print("\n>> Éxito: Registro almacenado correctamente.")
+    except IOError as error_sistema:
+        print(f"\n!! Fallo crítico al escribir: {error_sistema}")
+
+def buscar_usuario():
+    objetivo_id = input("Ingrese el ID del cliente a localizar: ")
+    hallado = False
+    
+    try:
+        with open(DB_CLIENTES, "r", encoding="utf-8") as storage:
+            for entrada in storage:
+                campos = entrada.strip().split(",")
+                if campos[0] == objetivo_id:
+                    print("\n--- FICHA TÉCNICA DEL CLIENTE ---")
+                    print(f"ID: {campos[0]}\nNombre: {campos[1]} {campos[2]}\nEmail: {campos[3]}\nGénero: {campos[4]}")
+                    hallado = True
+                    break
+        if not hallado:
+            print(f"\n-- No existen registros asociados al ID: {objetivo_id}")
+    except FileNotFoundError:
+        print("\n!! Error: No se detecta la base de datos de usuarios.")
+
+def generar_reporte():
+    print("\n--- LISTADO GENERAL DE CLIENTES ---")
+    try:
+        with open(DB_CLIENTES, "r", encoding="utf-8") as storage:
+            for i, entrada in enumerate(storage, 1):
+                c = entrada.strip().split(",")
+                print(f"{i}. [ID: {c[0]}] {c[1]} {c[2]} | Contácto: {c[3]}")
+    except FileNotFoundError:
+        print("-- El sistema de archivos está vacío actualmente.")
+
+while True:
+    seleccion = mostrar_opciones()
+    
+    if seleccion == "1":
+        crear_perfil()
+    elif seleccion == "2":
+        buscar_usuario()
+    elif seleccion == "3":
+        generar_reporte()
+    elif seleccion == "4":
+        print("\nCerrando sistema de gestión. ¡Hasta luego!")
+        break
+    else:
+        print("\nSelección inválida. Por favor, use números del 1 al 4.")
